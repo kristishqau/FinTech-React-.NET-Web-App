@@ -5,15 +5,15 @@ interface SearchResponse {
   data: CompanySearch[]
 }
 
-const BASE_URL = "https://financialmodelingprep.com/api/v3"
-const API_KEY = process.env.REACT_APP_API_KEY
+const marketUrl = (resource: string, query: string) =>
+  "/.netlify/functions/market-data?" + new URLSearchParams({ resource, query }).toString()
 
 export const searchCompanies = async (query: string) => {
   try {
     // Axios performs an HTTP GET request, returning a promise.
     // The response type is explicitly declared as SearchResponse, which is a structure we defined.
     const response = await axios.get<SearchResponse>(
-      `${BASE_URL}/search?query=${query}&limit=10&exchange=NASDAQ&apikey=${API_KEY}`
+      marketUrl("search", query)
     )
     return response
   } catch (error) {
@@ -29,7 +29,7 @@ export const searchCompanies = async (query: string) => {
 export const getCompanyProfile = async (query: string) => {
   try {
     const response = await axios.get<CompanyProfile[]>(
-      `${BASE_URL}/profile/${query}?apikey=${API_KEY}`
+      marketUrl("profile", query)
     )
     return response
   } catch (error: any) {
@@ -41,7 +41,7 @@ export const getCompanyProfile = async (query: string) => {
 export const getKeyMetrics = async (query: string) => {
   try {
     const response = await axios.get<CompanyKeyMetrics[]>(
-      `${BASE_URL}/key-metrics-ttm/${query}?limit=40&apikey=${API_KEY}`
+      marketUrl("key-metrics-ttm", query)
     )
     return response
   } catch (error: any) {
@@ -52,7 +52,7 @@ export const getKeyMetrics = async (query: string) => {
 export const getIncomeStatement = async (query: string) => {
   try {
     const response = await axios.get<CompanyIncomeStatement[]>(
-      `${BASE_URL}/income-statement/${query}?limit=50&apikey=${API_KEY}`
+      marketUrl("income-statement", query)
     )
     return response
   } catch (error: any) {
@@ -63,7 +63,7 @@ export const getIncomeStatement = async (query: string) => {
 export const getBalanceSheet = async (query: string) => {
   try {
     const response = await axios.get<CompanyBalanceSheet[]>(
-      `${BASE_URL}/balance-sheet-statement/${query}?limit=20&apikey=${API_KEY}`
+      marketUrl("balance-sheet-statement", query)
     )
     return response
   } catch (error: any) {
@@ -74,7 +74,7 @@ export const getBalanceSheet = async (query: string) => {
 export const getCashFlow = async (query: string) => {
   try {
     const response = await axios.get<CompanyCashFlow[]>(
-      `${BASE_URL}/cash-flow-statement/${query}?limit=100&apikey=${API_KEY}`
+      marketUrl("cash-flow-statement", query)
     )
     return response 
   } catch (error: any) {
@@ -85,7 +85,7 @@ export const getCashFlow = async (query: string) => {
 export const getTenK  = async (query: string) => {
   try {
     const response = await axios.get<CompanyTenK[]>(
-      `${BASE_URL}/sec_filings/${query}?type=10-k&page=0&apikey=${API_KEY}`
+      marketUrl("sec_filings", query)
     )
     return response 
   } catch (error: any) {
@@ -96,7 +96,7 @@ export const getTenK  = async (query: string) => {
 export const getHistoricalDividend  = async (query: string) => {
   try {
     const response = await axios.get<CompanyHistoricalDividend>(
-      `${BASE_URL}/historical-price-full/stock_dividend/${query}?apikey=${API_KEY}`
+      marketUrl("stock-dividend", query)
     )
     return response 
   } catch (error: any) {

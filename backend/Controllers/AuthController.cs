@@ -1,57 +1,38 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
+using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
+using backend.Security;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 
-namespace backend.Controllers
+namespace backend.Controllers;
+
+[Route("api/auth")]
+[ApiController]
+public sealed class AuthController(DashboardAccess access) : ControllerBase
 {
-    [Route("api/auth")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    [HttpPost("login")]
+    [EnableRateLimiting("login")]
+    public IActionResult Login(LoginModel login)
     {
-        private readonly IConfiguration _configuration;
-
-        public AuthController(IConfiguration configuration)
+        if (access.SigningKey is not { } key)
         {
-            _configuration = configuration;
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
-
-        [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginModel login)
+        if (!access.Verify(login.Username, login.Password))
         {
-            // For demo - in production use proper user validation + password hashing
-            if (login.Username == "admin" && login.Password == "password")
-            {
-                var claims = new[]
-                {
-                    new Claim(ClaimTypes.Name, login.Username),
-                    new Claim(ClaimTypes.Role, "Admin")
-                };
-
-                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
-                var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-                var token = new JwtSecurityToken(
-                    issuer: _configuration["Jwt:Issuer"],
-                    audience: _configuration["Jwt:Audience"],
-                    claims: claims,
-                    expires: DateTime.Now.AddHours(3),
-                    signingCredentials: creds);
-
-                return Ok(new
-                {
-                    token = new JwtSecurityTokenHandler().WriteToken(token)
-                });
-            }
-
-            return Unauthorized("Invalid credentials");
+            return Unauthorized();
         }
-    }
-
-    public class LoginModel
-    {
-        public string Username { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
+        var claims = new[] { new Claim("sub", login.Username), new Claim("role", "Admin") };
+        var token = new JwtSecurityToken(
+            DashboardAccess.Issuer, DashboardAccess.Audience, claims,
+            expires: DateTime.UtcNow.AddMinutes(30),
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+        return Ok(new { token = new JwtSecurityTokenHandler().WriteToken(token) });
     }
 }
+
+public sealed record LoginModel(
+    [Required, StringLength(128)] string Username,
+    [Required, StringLength(256)] string Password);

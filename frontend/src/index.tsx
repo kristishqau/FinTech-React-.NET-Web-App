@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
-import reportWebVitals from './reportWebVitals'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './Routes/Routes'
 
@@ -15,6 +14,3 @@ root.render(
     <RouterProvider router={router}/>
   </React.StrictMode>
 )
-
-// Call reportWebVitals to log performance data (optional, useful for measuring performance)
-reportWebVitals()
