@@ -60,7 +60,7 @@ Before running the project, ensure that you have the following installed:
 2. Install dependencies:
 
    ```bash
-   npm install
+   npm ci
 
 3. Start the development server:
 
@@ -80,11 +80,12 @@ In the project directory, you can run:
 
 Runs the app in the development mode.\
 The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Use Netlify Dev for a local preview with the market-data function. Set
+`FMP_API_KEY` in the server environment to enable requests to the provider.
 
 ### `npm test`
 
-Launches the test runner in the interactive watch mode.
+Runs the market-data function tests with Node's test runner.
 
 ### `npm run build`
 

@@ -13,7 +13,7 @@ namespace backend.Controllers
 {
     [Route("backend/stock")]
     [ApiController]
-    [Authorize]  // Requires valid JWT token
+    [Authorize(Roles = "Admin")]
     public class StockController : ControllerBase
     {
         private readonly ApplicationDBContext _context;
@@ -76,7 +76,7 @@ namespace backend.Controllers
         [Route("{id:int}")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            var stockModel = await _context.Stocks.FirstOrDefault(x => x.Id == id);
+            var stockModel = await _context.Stocks.FindAsync(id);
             if(stockModel == null)
             {
                 return NotFound();

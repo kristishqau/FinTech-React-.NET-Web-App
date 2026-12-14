@@ -84,8 +84,8 @@ FinTech-Dashboard/
 
 ### Prerequisites
 Ensure you have the following installed:
-- **Node.js** (for frontend development)
-- **.NET SDK** (for backend development)
+- **Node.js 22.12 or later** (for frontend development)
+- **.NET 10 SDK** (for backend development)
 - **SSMS / SQL Server** (for database management)
 
 ### Clone the Repository
@@ -97,10 +97,15 @@ cd FinTech-React-.NET-Web-App
 ### Setup Frontend
 ```sh
 cd frontend
-npm install
+npm ci
 npm start
 ```
 Open `http://localhost:3000` in your browser.
+
+The Vite server serves the UI. For market data, run the project with Netlify Dev
+and set `FMP_API_KEY` in the Netlify Functions environment. The dashboard sends
+requests to its same-origin market data function. Keep the provider key in the
+server environment, and rotate any key previously used in a public browser build.
 
 ### Setup Backend
 ```sh
@@ -109,6 +114,11 @@ dotnet restore
 dotnet run
 ```
 The backend will be running at `http://localhost:5000` (or `https://localhost:5001` for HTTPS).
+The stock API requires SQL Server and an admin login. Configure
+`ConnectionStrings__DefaultConnection`, `Admin__Username`, `Admin__Password`, and
+`Admin__SigningKey` as environment secrets. Use a unique password of at least 16
+characters and a newly generated Base64 signing key with at least 32 random bytes.
+Without admin configuration, login is disabled. Retire any key from older deployments.
 
 ## Usage
 
